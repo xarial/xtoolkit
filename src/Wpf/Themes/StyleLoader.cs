@@ -26,8 +26,8 @@ namespace Xarial.XToolkit.Wpf.Themes
     /// </remarks>
     internal static class StyleLoader
     {
-        internal static Style LoadStyle<T>(string dictName)
+        internal static Style LoadStyle<T>(string dictName, bool seal = true)
             where T : FrameworkElement 
-            => (Style)typeof(T).Assembly.LoadFromResources($"Themes/{dictName}", typeof(T));
+            => (Style)typeof(T).Assembly.LoadFromResources($"Themes/{dictName}", typeof(T), seal);
     }
 }

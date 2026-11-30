@@ -46,22 +46,14 @@
         </Grid>
     </DataTemplate>
 
-    <Style x:Key="NoErrorTemplateStyle" TargetType="{x:Type FrameworkElement}">
-        <Setter Property="Validation.ErrorTemplate">
-            <Setter.Value>
-                <ControlTemplate/>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <DataTemplate x:Key="ArgumentLabelTemplate">
-        <Grid Style="{StaticResource NoErrorTemplateStyle}">
+        <Grid Style="{x:Null}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Image Source="{Binding Path=Icon}" RenderOptions.BitmapScalingMode="Fant" MaxHeight="15" Grid.Column="0" Margin="2" Style="{StaticResource NoErrorTemplateStyle}"/>
-            <TextBlock Text="{Binding Path=Title}" ToolTip="{Binding Path=Description}" Grid.Column="1" Margin="2" Style="{StaticResource NoErrorTemplateStyle}"/>
+            <Image Source="{Binding Path=Icon}" RenderOptions.BitmapScalingMode="Fant" MaxHeight="15" Grid.Column="0" Margin="2" Style="{x:Null}"/>
+            <TextBlock Text="{Binding Path=Title}" ToolTip="{Binding Path=Description}" Grid.Column="1" Margin="2" Style="{x:Null}"/>
         </Grid>
     </DataTemplate>
 
@@ -189,7 +181,7 @@
                                             </DataGrid.RowValidationErrorTemplate>
                                             <DataGrid.RowHeaderTemplate>
                                                 <DataTemplate>
-                                                    <Grid DataContext="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type DataGridRow}}, Path=Item}" HorizontalAlignment="Stretch" Style="{StaticResource NoErrorTemplateStyle}">
+                                                    <Grid DataContext="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type DataGridRow}}, Path=Item}" HorizontalAlignment="Stretch" Style="{x:Null}">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="Auto"/>
                                                             <ColumnDefinition Width="Auto"/>
@@ -336,9 +328,10 @@
                                 </local:PopupMenu>
                             </Grid>
                         </Border>
-                        <RichTextBox x:Name="PART_RichTextBox" Grid.Column="1" IsDocumentEnabled="True" Foreground="{TemplateBinding Foreground}"
-                                 AcceptsReturn="False" AcceptsTab="False" BorderBrush="{TemplateBinding BorderBrush}"
-                                 BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}">
+                        <RichTextBox x:Name="PART_RichTextBox" Grid.Column="1" IsDocumentEnabled="True" 
+                                     Foreground="{TemplateBinding Foreground}" IsUndoEnabled="False"
+                                     AcceptsReturn="False" AcceptsTab="False" BorderBrush="{TemplateBinding BorderBrush}"
+                                     BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}">
                             <RichTextBox.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Command="ApplicationCommands.Cut"/>

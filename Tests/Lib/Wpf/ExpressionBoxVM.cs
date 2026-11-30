@@ -121,6 +121,8 @@ namespace Lib.Wpf
         public string GetTitle(IExpressionTokenVariable variable) => $"_{variable.Name}_[{variable.Arguments?.Length} args(s)]";
 
         public string GetDescription(IExpressionTokenVariable variable) => $"Variable {variable.Name} with {variable.Arguments?.Length} argument(s)";
+
+        public Type GetValueType(IExpressionTokenVariable variable) => typeof(object);
     }
 
     public class ExpressionBoxVM : INotifyPropertyChanged

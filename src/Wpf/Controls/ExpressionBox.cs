@@ -478,7 +478,12 @@ namespace Xarial.XToolkit.Wpf.Controls
                 return variable.Arguments?.Select(a => new ExpressionVariableArgumentExpressionDescriptor()).ToArray();
             }
 
-            public Brush GetBackground(IExpressionTokenVariable variable) => new SolidColorBrush(Color.FromRgb(221, 221, 221));
+            public Brush GetBackground(IExpressionTokenVariable variable)
+            {
+                var brush = new SolidColorBrush(Color.FromRgb(221, 221, 221));
+                brush.Freeze();
+                return brush;
+            }
 
             public ImageSource GetIcon(IExpressionTokenVariable variable) => null;
 

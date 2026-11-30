@@ -29,8 +29,9 @@ namespace Xarial.XToolkit.Wpf.Controls
 	/// <summary>
 	/// Delegate of <see cref="DataGridEx.ColumnsPreCreated"/> event
 	/// </summary>
+    /// <param name="sender">Sender</param>
 	/// <param name="columns">List of columns</param>
-	public delegate void ColumnsPreCreatedDelegate(List<DataGridColumn> columns);
+	public delegate void ColumnsPreCreatedDelegate(DataGridEx sender, List<DataGridColumn> columns);
 
 	/// <summary>
 	/// Extended DataGrid control
@@ -871,14 +872,14 @@ namespace Xarial.XToolkit.Wpf.Controls
 
                         if (ColumnVisibilityBinding != null)
                         {
-                            BindingOperations.SetBinding(col, DataGridColumnEx.VisibilityProperty, ColumnVisibilityBinding);
+                            BindingOperations.SetBinding(col, DataGridColumn.VisibilityProperty, ColumnVisibilityBinding);
                         }
                     }
 
 					columns.Add(col);
 				}
 
-				ColumnsPreCreated?.Invoke(columns);
+				ColumnsPreCreated?.Invoke(this, columns);
 
 				foreach (var column in columns) 
 				{
