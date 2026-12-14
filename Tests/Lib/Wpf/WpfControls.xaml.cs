@@ -59,5 +59,10 @@ namespace Lib.Wpf
                 throw new Exception();
             });
         }
+
+        private void OnColumnsPreCreated(Xarial.XToolkit.Wpf.Controls.DataGridEx sender, List<DataGridColumn> columns)
+        {
+
+        }
     }
 }

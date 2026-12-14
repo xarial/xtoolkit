@@ -122,7 +122,6 @@ namespace Xarial.XToolkit.Wpf.Services
         private IntPtr m_Handle;
         private IntPtr m_ParentRootHandle;
         private IntPtr m_ForegroundHook;
-        private bool m_IsTopmost;
 
         private volatile bool m_IsClosed;
         private bool m_IsDisposed;
@@ -135,7 +134,7 @@ namespace Xarial.XToolkit.Wpf.Services
         /// <param name="wndFact">Window creation factory</param>
         /// <param name="parent">Parent window of the progress window or null</param>
         /// <remarks>Window factory is called on the background thread.
-        /// Window is not owned by the parent (to keep it responsive while the parent's thread is blocked); instead it is displayed topmost and centered over the parent</remarks>
+        /// Window is not owned by the parent (to keep it responsive while the parent's thread is blocked); instead it is kept above the parent (but below the parent's active dialogs) and centered over the parent</remarks>
         public BackgroundProgressWindow(Func<T> wndFact, IParentWindow parent = null)
         {
             if (wndFact == null)
@@ -168,7 +167,7 @@ namespace Xarial.XToolkit.Wpf.Services
 
                             Show(parentHandle);
                         }
-                        else 
+                        else
                         {
                             throw new NullReferenceException("Window factory returned null");
                         }
@@ -217,7 +216,7 @@ namespace Xarial.XToolkit.Wpf.Services
             {
                 var parentRect = default(RECT);
 
-                if (Window.WindowStartupLocation == WindowStartupLocation.CenterOwner) 
+                if (Window.WindowStartupLocation == WindowStartupLocation.CenterOwner)
                 {
                     Window.WindowStartupLocation = WindowStartupLocation.Manual;
 
@@ -257,7 +256,7 @@ namespace Xarial.XToolkit.Wpf.Services
                     SetTop(parentHandle);
                 }
             }
-            else 
+            else
             {
                 Window.Show();
             }
@@ -300,7 +299,7 @@ namespace Xarial.XToolkit.Wpf.Services
             {
                 UpdateZOrder(GetForegroundWindow());
             }
-            else 
+            else
             {
                 throw new Exception("Failed to install foreground event hook");
             }
@@ -311,11 +310,9 @@ namespace Xarial.XToolkit.Wpf.Services
 
         private void UpdateZOrder(IntPtr foregroundHandle)
         {
-            var isParentActive = IsParentActive(foregroundHandle);
-
-            if (isParentActive != m_IsTopmost)
+            if (foregroundHandle != IntPtr.Zero && GetAncestor(foregroundHandle, GA_ROOTOWNER) != m_Handle)
             {
-                if (isParentActive)
+                if (GetParentWindow(foregroundHandle) == m_ParentRootHandle)
                 {
                     SetWindowPos(m_Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                 }
@@ -323,41 +320,35 @@ namespace Xarial.XToolkit.Wpf.Services
                 {
                     SetWindowPos(m_Handle, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
-                    if (foregroundHandle != IntPtr.Zero && (GetWindowLong(foregroundHandle, GWL_EXSTYLE) & WS_EX_TOPMOST) == 0)
+                    if (!IsTopmost(foregroundHandle))
                     {
                         SetWindowPos(m_Handle, foregroundHandle, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                     }
                 }
-
-                m_IsTopmost = isParentActive;
             }
         }
 
-        private bool IsParentActive(IntPtr foregroundHandle)
+        private IntPtr GetParentWindow(IntPtr foregroundHandle)
         {
-            var isActive = false;
+            var handle = HungWindowFromGhostWindow(foregroundHandle);
 
-            if (foregroundHandle != IntPtr.Zero)
+            if (handle == IntPtr.Zero)
             {
-                var rootHandle = GetAncestor(foregroundHandle, GA_ROOTOWNER);
-
-                if (rootHandle == m_ParentRootHandle || rootHandle == m_Handle)
-                {
-                    isActive = true;
-                }
-                else
-                {
-                    var hungHandle = HungWindowFromGhostWindow(foregroundHandle);
-
-                    if (hungHandle != IntPtr.Zero)
-                    {
-                        isActive = GetAncestor(hungHandle, GA_ROOTOWNER) == m_ParentRootHandle;
-                    }
-                }
+                handle = foregroundHandle;
             }
 
-            return isActive;
+            if (GetAncestor(handle, GA_ROOTOWNER) == m_ParentRootHandle)
+            {
+                return handle;
+            }
+            else
+            {
+                return IntPtr.Zero;
+            }
         }
+
+        private bool IsTopmost(IntPtr handle)
+            => (GetWindowLong(handle, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
 
         private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
@@ -375,7 +366,7 @@ namespace Xarial.XToolkit.Wpf.Services
         private void OnWindowClosed(object sender, EventArgs e)
         {
             m_IsClosed = true;
-            
+
             Window.Closed -= OnWindowClosed;
 
             if (m_ForegroundHook != IntPtr.Zero)
